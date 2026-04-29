@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Sanitario - Cría de Truchas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #3496CB;   /* Azul Trucha */
+            --secondary: #B7D96A; /* Verde Sostenible */
+            --accent: #FAC900;    /* Amarillo Acento */
+            --bg: #f0f4f8;
+            --text: #2c3e50;
+            --white: #ffffff;
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            max-width: 900px;
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border-bottom: 5px solid var(--primary);
+        }
+
+        header h1 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin: 0;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* --- Tarjeta Base --- */
+        .card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 520px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border: 1px solid #eef2f5;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(52, 150, 203, 0.12);
+        }
+
+        /* --- Iconos Personalizados --- */
+        .icon-wrapper {
+            width: 85px;
+            height: 85px;
+            margin-bottom: 20px;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card:hover .icon-wrapper {
+            transform: scale(1.15);
+        }
+
+        .icon-wrapper svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Colores para los paths de los iconos importados */
+        .icon-wrapper path, .icon-wrapper circle, .icon-wrapper ellipse {
+            fill: var(--primary);
+            transition: fill 0.3s ease;
+        }
+
+        .card:hover .icon-wrapper path, 
+        .card:hover .icon-wrapper circle, 
+        .card:hover .icon-wrapper ellipse {
+            fill: var(--secondary);
+        }
+
+        .card-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+            transition: var(--transition);
+        }
+
+        .context-text {
+            font-size: 0.95rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            padding: 0 10px;
+        }
+
+        /* --- CONTENEDOR DE GRÁFICOS --- */
+        .chart-reveal {
+            width: 100%;
+            margin-top: auto;
+            background: #fcfdfe;
+            border-radius: 16px;
+            padding: 15px;
+            border: 1px dashed #d1d9e0;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Animaciones de Gráficos (Corregidas) */
+        .bar-chart {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 80px;
+            width: 100%;
+            gap: 8px;
+        }
+        .bar {
+            flex: 1;
+            background: var(--primary);
+            border-radius: 6px 6px 2px 2px;
+            height: 0;
+            transition: height 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card:hover .bar-mortalidad-alta { height: 90%; background: #e74c3c; }
+        .card:hover .bar-mortalidad-baja { height: 15%; background: var(--secondary); }
+
+        .line-svg { width: 100%; height: 60px; overflow: visible; }
+        .line-path {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 4;
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+            transition: stroke-dashoffset 2s ease-in-out;
+        }
+        .card:hover .line-path { stroke-dashoffset: 0; }
+
+        .pie-svg { width: 80px; height: 80px; transform: rotate(-90deg); }
+        .pie-circle-val {
+            fill: none;
+            stroke: var(--secondary);
+            stroke-width: 8;
+            stroke-dasharray: 0 100;
+            transition: stroke-dasharray 1.5s ease-out;
+        }
+        .card:hover .pie-circle-val { stroke-dasharray: 100 100; }
+
+        .dot { fill: var(--primary); r: 0; transition: r 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .card:hover .dot { r: 5; }
+
+        .bar-dynamic { height: 0; transition: height 0.8s ease-out; }
+        .card:hover .bar-dynamic { height: var(--h); }
+
+        footer {
+            margin-top: 60px;
+            padding: 40px;
+            width: 100%;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Control Sanitario Acuícola</h1>
+        <p>Implementación de estándares técnicos para la cría de Trucha Arcoíris</p>
+    </header>
+
+    <div class="grid-container">
+        
+        <!-- 1. Mortalidad (Icono Check/Virus) -->
+        <div class="card">
+            <div class="icon-wrapper">
+                <svg viewBox="0 0 100 100">
+                    <path d="M61.02,13.81c19.2,6.52,28.57,27.78,20.9,46.13-7.69,18.4-29.37,26.67-47.46,17.6-12.86-6.45-20.43-20.27-18.86-34.72,1.51-13.88,11.41-25.75,25.13-29.56,6.6-1.83,13.79-1.67,20.29.54ZM32.38,54.16l8.36,8.3c.92.91,2.74.77,3.66-.15l23.2-23.2c1.27-1.27,1.35-3.08.22-4.43-.92-1.09-3.11-1.65-4.36-.41l-21.02,20.98-5.93-5.88c-1.23-1.22-3.35-.8-4.35.37-1.1,1.28-1.04,3.18.21,4.42Z"/>
+                </svg>
+            </div>
+            <div class="card-title">Éxito de Supervivencia</div>
+            <div class="stat-value">90%</div>
+            <p class="context-text">Reducción drástica de mortalidad mediante desinfección de ovas.</p>
+            <div class="chart-reveal">
+                <div class="bar-chart">
+                    <div class="bar bar-mortalidad-baja" style="background:var(--secondary)"></div>
+                    <div class="bar bar-mortalidad-alta" style="height: 10%"></div>
+                    <div class="bar bar-mortalidad-baja" style="background:var(--secondary)"></div>
+                </div>
+                <p style="font-size:0.7rem; margin-top:8px;">Control de Bajas Virales</p>
+            </div>
+        </div>
+
+        <!-- 2. Concentración (Icono Gota/Agua) -->
+        <div class="card">
+            <div class="icon-wrapper">
+                <svg viewBox="0 0 100 100">
+                    <path d="M50,84.9c-12.61,0-23.47-10.64-23.47-24.23,0-12.41,22.88-42.26,22.88-42.26,0,0,24.05,29.26,24.05,42.26s-11.15,24.23-23.47,24.23"/>
+                </svg>
+            </div>
+            <div class="card-title">Concentración Yodada</div>
+            <div class="stat-value">100 ppm</div>
+            <p class="context-text">Dosificación óptima de yodo libre para profilaxis externa.</p>
+            <div class="chart-reveal">
+                <svg class="pie-svg" viewBox="0 0 32 32">
+                    <circle style="fill:none; stroke:#eee; stroke-width:8" r="12" cx="16" cy="16" />
+                    <circle class="pie-circle-val" r="12" cx="16" cy="16" />
+                </svg>
+                <p style="font-size:0.7rem; margin-top:5px;">Pureza de la Solución</p>
+            </div>
+        </div>
+
+        <!-- 3. Tiempo/Termómetro (Icono Termómetro) -->
+        <div class="card">
+            <div class="icon-wrapper">
+                <svg viewBox="0 0 100 100">
+                    <path d="M62.52,62.34c-.87-1.69-2.1-3.21-3.57-4.42V23.91c0-4.93-4.01-8.95-8.95-8.95s-8.95,4.01-8.95,8.95v34.01c-1.47,1.22-2.7,2.73-3.57,4.42-1.02,1.97-1.55,4.2-1.55,6.43,0,7.76,6.31,14.07,14.07,14.07s14.07-6.31,14.07-14.07c0-2.23-.54-4.46-1.55-6.43ZM50,79.99c-6.18,0-11.22-5.03-11.22-11.22,0-1.81.42-3.53,1.24-5.13.78-1.52,1.93-2.87,3.31-3.89.36-.27.58-.69.58-1.15V23.91c0-3.36,2.73-6.1,6.1-6.1s6.1,2.73,6.1,6.1v34.7c0,.45.21.88.58,1.15,1.38,1.02,2.52,2.37,3.31,3.89.82,1.59,1.24,3.32,1.24,5.13,0,6.18-5.03,11.22-11.22,11.22Z"/>
+                </svg>
+            </div>
+            <div class="card-title">Temperatura de Inmersión</div>
+            <div class="stat-value">12-15°C</div>
+            <p class="context-text">Evita el choque térmico durante el proceso de desinfección.</p>
+            <div class="chart-reveal">
+                <svg class="line-svg" viewBox="0 0 100 40">
+                    <path class="line-path" d="M5,35 C20,35 40,5 60,5 C80,5 95,35 95,35" />
+                </svg>
+                <p style="font-size:0.7rem;">Estabilidad Térmica</p>
+            </div>
+        </div>
+
+        <!-- 4. Peces/Biomasa (Icono Trucha) -->
+        <div class="card">
+            <div class="icon-wrapper">
+                <svg viewBox="0 0 100 100">
+                    <g>
+                        <path d="M20.3,49.2l-9.95,12.39c-.16.14-.66.53-.76.39l-.48-.7v-24.66s.49-.75.49-.75c.11-.17.67.22.8.38l9.82,12.25c7.64-7.53,16.08-13.57,26.31-16.41,5.38-1.36,12.27-1.77,17.73.15-7.96,9.38-7.88,24.28.14,33.42-16.4,4.62-32.67-4.62-44.09-16.46Z"/>
+                        <path d="M90.9,48.83c-6.55,7.14-15.16,13.18-24.12,16.11-8.1-8.68-8.04-23.61.05-32.15,9.15,3.18,17.42,9.01,24.07,16.04ZM72.14,41.03c-1.12.33-1.66,1.62-1.17,2.62.4.81,1.57,1.36,2.45,1.02,1.03-.4,1.58-1.56,1.16-2.43-.45-.93-1.41-1.52-2.45-1.21Z"/>
+                    </g>
+                </svg>
+            </div>
+            <div class="card-title">Crecimiento Estándar</div>
+            <div class="stat-value">330 g</div>
+            <p class="context-text">Peso promedio alcanzado en condiciones sanitarias óptimas.</p>
+            <div class="chart-reveal">
+                <svg viewBox="0 0 100 50" style="width:100%; height:80px;">
+                    <circle class="dot" cx="20" cy="40" style="transition-delay:0.1s" />
+                    <circle class="dot" cx="45" cy="25" style="transition-delay:0.2s" />
+                    <circle class="dot" cx="75" cy="10" style="transition-delay:0.3s" />
+                </svg>
+                <p style="font-size:0.7rem;">Curva de Ganancia de Peso</p>
+            </div>
+        </div>
+
+        <!-- 5. Estadísticas/Gráfico (Icono Barras) -->
+        <div class="card">
+            <div class="icon-wrapper">
+                <svg viewBox="0 0 100 100">
+                    <path d="M31.34,70.84h-6.31c-1.84,0-3.16-1.34-3.16-3.21v-11.76c0-1.87,1.32-3.21,3.16-3.21h6.31c1.84,0,3.16,1.34,3.16,3.21v11.76c0,1.87-1.32,3.21-3.16,3.21M49.22,70.84h-6.31c-1.84,0-3.16-1.34-3.16-3.21v-26.72c0-1.87,1.32-3.21,3.16-3.21h6.31c1.84,0,3.16,1.34,3.16,3.21v26.72c0,1.87-1.32,3.21-3.16,3.21M67.11,70.84h-6.31c-1.84,0-3.16-1.34-3.16-3.21V25.95c0-1.87,1.32-3.21,3.16-3.21h6.31c1.84,0,3.16,1.34,3.16,3.21v41.69c0,1.87-1.32,3.21-3.16,3.21M77.11,80.46H15.03c-1.58,0-2.63-1.07-2.63-2.67v-1.07c0-1.6,1.05-2.67,2.63-2.67h62.08c1.58,0,2.63,1.07,2.63,2.67v1.07c0,1.6-1.05,2.67-2.63,2.67"/>
+                </svg>
+            </div>
+            <div class="card-title">Frecuencia de Limpieza</div>
+            <div class="stat-value">15 d</div>
+            <p class="context-text">Intervalo técnico de mantenimiento para evitar el fouling.</p>
+            <div class="chart-reveal">
+                <div class="bar-chart">
+                    <div class="bar bar-dynamic" style="--h: 100%; transition-delay: 0.1s;"></div>
+                    <div class="bar bar-dynamic" style="--h: 60%; transition-delay: 0.2s;"></div>
+                    <div class="bar bar-dynamic" style="--h: 30%; transition-delay: 0.3s;"></div>
+                </div>
+                <p style="font-size:0.7rem; margin-top:8px;">Índice de Acumulación Orgánica</p>
+            </div>
+        </div>
+
+        <!-- 6. Tendencias (Icono Flecha/Tendencia) -->
+        <div class="card">
+            <div class="icon-wrapper">
+                <svg viewBox="0 0 100 100">
+                    <path d="M85.88,54.32c-2.17,0-3.71-1.55-3.71-3.71v-5.88l-18.56,18.56-7.42,7.11c-.62.93-1.55,1.24-2.47,1.24s-1.86-.31-2.47-1.24l-17.32-17.01-17.32,17.01c-.62.93-1.55,1.24-2.47,1.24-2.17,0-3.71-1.55-3.71-3.71,0-.93.31-1.86,1.24-2.47l19.8-19.8c.62-.93,1.55-1.24,2.47-1.24s1.86.31,2.47,1.24l17.32,17.01,4.64-4.64.62-.62,2.17-1.86,15.78-16.09h-5.88c-2.17,0-3.71-1.55-3.71-3.71s1.55-3.71,3.71-3.71h14.85c2.17,0,3.71,1.55,3.71,3.71v14.85c0,2.17-1.55,3.71-3.71,3.71"/>
+                </svg>
+            </div>
+            <div class="card-title">Eficiencia Alimenticia</div>
+            <div class="stat-value">1.2 ICA</div>
+            <p class="context-text">Relación entre alimento suministrado y peso ganado (Índice de Conversión).</p>
+            <div class="chart-reveal">
+                <div class="bar-chart" style="align-items: center;">
+                    <div style="width:100%; height:10px; background:#eee; border-radius:5px; position:relative;">
+                        <div style="width:80%; height:100%; background:var(--secondary); border-radius:5px;"></div>
+                    </div>
+                </div>
+                <p style="font-size:0.7rem; margin-top:8px;">Meta de Aprovechamiento 80%</p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p><strong>Referencia:</strong> Protocolos de Bioseguridad Acuícola - Trucha Arcoíris</p>
+        <p>Acuicultura 2024 | Implementación de Iconografía Técnica</p>
+    </footer>
+
+</body>
+</html>
